@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeLab – JavaScript lernen</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="logo">&lt;/&gt;</span> CodeLab</div>
+      <div class="progress">
+        <div class="bar"><span id="progressFill"></span></div>
+        <small id="progressText"></small>
+      </div>
+      <nav id="taskList"></nav>
+      <button class="link-btn" id="resetProgress">Fortschritt zurücksetzen</button>
+    </aside>
+
+    <main class="main">
+      <section class="task-pane">
+        <button class="menu-btn" id="menuBtn" aria-label="Aufgaben anzeigen">☰ Aufgaben</button>
+        <div class="chapter-label" id="taskChapter"></div>
+        <h1 id="taskTitle"></h1>
+        <div class="task-desc" id="taskDesc"></div>
+
+        <div class="checks" id="testPreviewWrap">
+          <h3>Tests</h3>
+          <ul id="testPreview"></ul>
+        </div>
+
+        <details class="hint" id="hintBox">
+          <summary>💡 Hinweis</summary>
+          <div id="taskHint"></div>
+        </details>
+        <details class="hint solution" id="solutionBox">
+          <summary>🔑 Lösung ansehen</summary>
+          <pre id="taskSolution"></pre>
+          <button class="btn small" id="useSolution">In den Editor übernehmen</button>
+        </details>
+
+        <div class="nav-buttons">
+          <button class="btn ghost" id="prevTask">← Zurück</button>
+          <button class="btn ghost" id="nextTask">Weiter →</button>
+        </div>
+      </section>
+
+      <section class="work-pane">
+        <div class="toolbar">
+          <button class="btn primary" id="runBtn" title="Strg+Enter">▶ Ausführen</button>
+          <button class="btn success" id="testBtn" title="Strg+Shift+Enter">✓ Tests prüfen</button>
+          <span class="spacer"></span>
+          <span class="saved" id="savedIndicator">gespeichert</span>
+          <button class="btn ghost" id="resetBtn" title="Code auf Ausgangszustand zurücksetzen">↺ Zurücksetzen</button>
+        </div>
+
+        <div class="editor">
+          <div class="gutter" aria-hidden="true"><div id="gutterInner"></div></div>
+          <div class="code-wrap">
+            <pre class="highlight" aria-hidden="true"><code id="highlight"></code></pre>
+            <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code-Editor"></textarea>
+          </div>
+        </div>
+
+        <div class="bottom">
+          <div class="tabs">
+            <button class="tab active" data-tab="console">Konsole</button>
+            <button class="tab" data-tab="tests">Testergebnisse <span class="badge" id="testBadge"></span></button>
+            <span class="spacer"></span>
+            <span class="sandbox-state" id="sandboxState" title="Jede Aufgabe läuft in einer eigenen, isolierten Sandbox">● Sandbox bereit</span>
+            <button class="btn ghost small" id="clearConsole">Leeren</button>
+          </div>
+          <div class="panel" id="consolePanel">
+            <div class="console-out" id="consoleOut"></div>
+            <div class="repl">
+              <span class="prompt">›</span>
+              <input id="replInput" type="text" spellcheck="false" autocomplete="off"
+                     placeholder="JavaScript direkt eingeben und Enter drücken (↑/↓ = Verlauf)">
+            </div>
+          </div>
+          <div class="panel hidden" id="testsPanel">
+            <div class="test-out" id="testOut"><p class="muted">Klicke auf „✓ Tests prüfen“, um deine Lösung zu testen.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="sandboxHost" hidden></div>
+
+  <script src="js/lessons.js"></script>
+  <script src="js/sandbox.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
