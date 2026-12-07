@@ -266,19 +266,41 @@
     setBusy(false);
   });
 
+  /* ---------- Bestätigungsdialog (statt confirm) ---------- */
+  function ask(message, okLabel) {
+    return new Promise((resolve) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'modal';
+      wrap.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true"><p></p><div class="modal-actions">' +
+        '<button class="btn ghost" data-r="0">Abbrechen</button><button class="btn primary" data-r="1"></button></div></div>';
+      wrap.querySelector('p').textContent = message;
+      wrap.querySelector('[data-r="1"]').textContent = okLabel || 'OK';
+      const done = (r) => { wrap.remove(); document.removeEventListener('keydown', onKey, true); resolve(r); };
+      const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+      wrap.addEventListener('click', (e) => {
+        if (e.target === wrap) done(false);
+        const b = e.target.closest('button');
+        if (b) done(b.dataset.r === '1');
+      });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(wrap);
+      wrap.querySelector('[data-r="1"]').focus();
+    });
+  }
+
   /* ---------- Buttons ---------- */
   el.run.onclick = run;
   el.test.onclick = test;
-  el.reset.onclick = () => {
-    if (!confirm('Code dieser Aufgabe auf den Ausgangszustand zurücksetzen?')) return;
+  el.reset.onclick = async () => {
+    if (!(await ask('Code dieser Aufgabe auf den Ausgangszustand zurücksetzen?', 'Zurücksetzen'))) return;
     const t = byId[state.current];
     delete state.code[t.id];
     persist();
     editor.value = t.starter;
   };
-  $('#useSolution').onclick = () => {
+  $('#useSolution').onclick = async () => {
     const t = byId[state.current];
-    if (!confirm('Deinen Code durch die Musterlösung ersetzen?')) return;
+    if (!(await ask('Deinen Code durch die Musterlösung ersetzen?', 'Ersetzen'))) return;
     editor.value = t.solution;
     state.code[t.id] = t.solution;
     persist();
@@ -287,8 +309,8 @@
   $('#prevTask').onclick = () => go(-1);
   $('#nextTask').onclick = () => go(1);
   $('#menuBtn').onclick = () => el.app.classList.toggle('nav-open');
-  $('#resetProgress').onclick = () => {
-    if (!confirm('Wirklich den gesamten Fortschritt und allen gespeicherten Code löschen?')) return;
+  $('#resetProgress').onclick = async () => {
+    if (!(await ask('Wirklich den gesamten Fortschritt und allen gespeicherten Code löschen?', 'Alles löschen'))) return;
     state = { code: {}, done: {}, current: state.current };
     persist();
     openTask(state.current);
