@@ -3,15 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CodeLab – JavaScript lernen</title>
-  <meta name="claude:search" content="Interaktive Lernplattform zum Programmieren mit JavaScript: Aufgaben mit automatischen Tests, Code-Editor mit Syntax-Hervorhebung und einer isolierten Sandbox-Konsole pro Aufgabe. Ähnlich wie Codecademy oder freeCodeCamp, mit dunklem Design und Fortschrittsanzeige.">
+  <title>CodeLab – Programmieren lernen</title>
+  <meta name="claude:search" content="Interaktive Lernplattform für JavaScript, Python und Linux-Befehle: Aufgaben mit automatischen Tests, Code-Editor, isolierte Sandbox-Konsole pro Aufgabe, simuliertes Linux-Terminal und Karteikarten mit Leitner-System. Ähnlich wie Codecademy, freeCodeCamp oder Anki, mit dunklem Design und Fortschrittsanzeige.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="app" id="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand"><span class="logo">&lt;/&gt;</span> CodeLab</div>
-      <div class="progress">
+      <div class="course-switch" id="courseSwitch">
+        <button data-course="js"><span class="ci ci-js">JS</span><span class="cn">JavaScript</span><small></small></button>
+        <button data-course="py"><span class="ci ci-py">Py</span><span class="cn">Python</span><small></small></button>
+        <button data-course="sh"><span class="ci ci-sh">$_</span><span class="cn">Linux</span><small></small></button>
+        <button data-course="cards"><span class="ci ci-cards">▤</span><span class="cn">Karteikarten</span><small></small></button>
+      </div>
+      <div class="progress" id="progressBox">
         <div class="bar"><span id="progressFill"></span></div>
         <small id="progressText"></small>
       </div>
@@ -19,9 +25,9 @@
       <button class="link-btn" id="resetProgress">Fortschritt zurücksetzen</button>
     </aside>
 
-    <main class="main">
+    <main class="main" id="taskView">
       <section class="task-pane">
-        <button class="menu-btn" id="menuBtn" aria-label="Aufgaben anzeigen">☰ Aufgaben</button>
+        <button class="menu-btn" aria-label="Menü anzeigen">☰ Menü</button>
         <div class="chapter-label" id="taskChapter"></div>
         <h1 id="taskTitle"></h1>
         <div class="task-desc" id="taskDesc"></div>
@@ -30,6 +36,7 @@
           <h3>Tests</h3>
           <ul id="testPreview"></ul>
         </div>
+        <div id="taskSuccess"></div>
 
         <details class="hint" id="hintBox">
           <summary>💡 Hinweis</summary>
@@ -47,13 +54,14 @@
         </div>
       </section>
 
-      <section class="work-pane">
+      <section class="work-pane" id="workPane">
         <div class="toolbar">
           <button class="btn primary" id="runBtn" title="Strg+Enter">▶ Ausführen</button>
           <button class="btn success" id="testBtn" title="Strg+Shift+Enter">✓ Tests prüfen</button>
+          <span class="lang-tag" id="langTag"></span>
           <span class="spacer"></span>
           <span class="saved" id="savedIndicator">gespeichert</span>
-          <button class="btn ghost" id="resetBtn" title="Code auf Ausgangszustand zurücksetzen">↺ Zurücksetzen</button>
+          <button class="btn ghost" id="resetBtn" title="Auf Ausgangszustand zurücksetzen">↺ Zurücksetzen</button>
         </div>
 
         <div class="editor">
@@ -63,6 +71,8 @@
             <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code-Editor"></textarea>
           </div>
         </div>
+
+        <div class="terminal" id="terminal"></div>
 
         <div class="bottom">
           <div class="tabs">
@@ -75,23 +85,33 @@
           <div class="panel" id="consolePanel">
             <div class="console-out" id="consoleOut"></div>
             <div class="repl">
-              <span class="prompt">›</span>
-              <input id="replInput" type="text" spellcheck="false" autocomplete="off"
-                     placeholder="JavaScript direkt eingeben und Enter drücken (↑/↓ = Verlauf)">
+              <span class="prompt" id="replPrompt">›</span>
+              <input id="replInput" type="text" spellcheck="false" autocomplete="off">
             </div>
           </div>
           <div class="panel hidden" id="testsPanel">
-            <div class="test-out" id="testOut"><p class="muted">Klicke auf „✓ Tests prüfen“, um deine Lösung zu testen.</p></div>
+            <div class="test-out" id="testOut"></div>
           </div>
         </div>
       </section>
+    </main>
+
+    <main class="cards-main" id="cardsView" hidden>
+      <button class="menu-btn" aria-label="Menü anzeigen">☰ Menü</button>
+      <div id="cardsRoot"></div>
     </main>
   </div>
   <div id="sandboxHost" hidden></div>
 
   <script src="js/lessons.js"></script>
+  <script src="js/lessons-python.js"></script>
+  <script src="js/lessons-linux.js"></script>
+  <script src="js/flashcards-data.js"></script>
   <script src="js/sandbox.js"></script>
+  <script src="js/python.js"></script>
+  <script src="js/shell.js"></script>
   <script src="js/editor.js"></script>
+  <script src="js/flashcards.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

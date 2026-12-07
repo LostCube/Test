@@ -10,20 +10,28 @@
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\[\s\S]|[^`\\])*`?)|(\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_$][\w$]*)/g;
 
-  function highlight(src) {
+  const PY_KEYWORDS = new Set(('def return if elif else for while in not and or is class import from as try except finally ' +
+    'raise with lambda pass break continue global nonlocal yield async await del assert match case').split(' '));
+  const PY_BUILTINS = new Set(('None True False print len range int str float list dict set tuple enumerate zip sorted sum ' +
+    'min max abs round input open type isinstance self super map filter any all reversed').split(' '));
+  const PY_TOKEN = /(#[^\n]*)|("""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|[rbfRBF]{0,2}"(?:\\.|[^"\\\n])*"?|[rbfRBF]{0,2}'(?:\\.|[^'\\\n])*'?)|(\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+
+  function highlight(src, lang) {
+    const py = lang === 'py';
+    const RE = py ? PY_TOKEN : TOKEN, KW = py ? PY_KEYWORDS : KEYWORDS, BI = py ? PY_BUILTINS : BUILTINS;
     let out = '', last = 0, m;
-    TOKEN.lastIndex = 0;
-    while ((m = TOKEN.exec(src))) {
+    RE.lastIndex = 0;
+    while ((m = RE.exec(src))) {
       out += esc(src.slice(last, m.index));
       const t = esc(m[0]);
       if (m[1]) out += '<span class="tk-c">' + t + '</span>';
       else if (m[2]) out += '<span class="tk-s">' + t + '</span>';
       else if (m[3]) out += '<span class="tk-n">' + t + '</span>';
-      else if (KEYWORDS.has(m[4])) out += '<span class="tk-k">' + t + '</span>';
-      else if (BUILTINS.has(m[4])) out += '<span class="tk-b">' + t + '</span>';
-      else if (/^\s*\(/.test(src.slice(TOKEN.lastIndex, TOKEN.lastIndex + 3))) out += '<span class="tk-f">' + t + '</span>';
+      else if (KW.has(m[4])) out += '<span class="tk-k">' + t + '</span>';
+      else if (BI.has(m[4])) out += '<span class="tk-b">' + t + '</span>';
+      else if (/^\s*\(/.test(src.slice(RE.lastIndex, RE.lastIndex + 3))) out += '<span class="tk-f">' + t + '</span>';
       else out += t;
-      last = TOKEN.lastIndex;
+      last = RE.lastIndex;
     }
     return out + esc(src.slice(last)) + '\n\n\n';
   }
@@ -31,6 +39,8 @@
   function createEditor(textarea, highlightEl, gutterEl, opts) {
     const pre = highlightEl.parentElement;
     let lineCount = 0;
+    let lang = 'js';
+    const unit = () => (lang === 'py' ? '    ' : '  ');
 
     function insert(text) {
       textarea.focus();
@@ -43,7 +53,7 @@
 
     function refresh() {
       const v = textarea.value;
-      highlightEl.innerHTML = highlight(v);
+      highlightEl.innerHTML = highlight(v, lang);
       const lines = v.split('\n').length;
       if (lines !== lineCount) {
         lineCount = lines;
@@ -82,13 +92,13 @@
       if (e.key === 'Tab') {
         e.preventDefault();
         const lineStart = v.lastIndexOf('\n', s - 1) + 1;
-        if (s === en && !e.shiftKey) { insert('  '); return; }
+        if (s === en && !e.shiftKey) { insert(unit()); return; }
         // Mehrere Zeilen ein-/ausrücken
         const lineEnd = en > s && v[en - 1] === '\n' ? en - 1 : en;
         const block = v.slice(lineStart, lineEnd);
         const changed = e.shiftKey
-          ? block.replace(/^ {1,2}/gm, '')
-          : block.replace(/^/gm, '  ');
+          ? block.replace(lang === 'py' ? /^ {1,4}/gm : /^ {1,2}/gm, '')
+          : block.replace(/^/gm, unit());
         textarea.setSelectionRange(lineStart, lineEnd);
         insert(changed);
         textarea.setSelectionRange(lineStart, lineStart + changed.length);
@@ -103,11 +113,13 @@
         const after = v.slice(en).match(/^[ \t]*(.)?/)[1];
         if ('{[('.includes(before) && before) {
           if ('}])'.includes(after) && after) {
-            insert('\n' + indent + '  \n' + indent);
-            const pos = s + 1 + indent.length + 2;
+            insert('\n' + indent + unit() + '\n' + indent);
+            const pos = s + 1 + indent.length + unit().length;
             textarea.setSelectionRange(pos, pos);
-          } else insert('\n' + indent + '  ');
-        } else insert('\n' + indent);
+          } else insert('\n' + indent + unit());
+        } else if (lang === 'py' && before === ':') insert('\n' + indent + unit());
+        else if (lang === 'py' && indent.length >= 4 && /^\s*(return|pass|break|continue|raise)\b/.test(v.slice(lineStart, s))) insert('\n' + indent.slice(4));
+        else insert('\n' + indent);
         return;
       }
 
@@ -115,7 +127,7 @@
         // Schließende Klammer: Einrückung automatisch verringern
         const lineStart = v.lastIndexOf('\n', s - 1) + 1;
         const lineBefore = v.slice(lineStart, s);
-        if (s === en && /^ {2,}$/.test(lineBefore)) {
+        if (lang !== 'py' && s === en && /^ {2,}$/.test(lineBefore)) {
           e.preventDefault();
           textarea.setSelectionRange(s - 2, s);
           insert(e.key);
@@ -135,6 +147,7 @@
       get value() { return textarea.value; },
       set value(v) { textarea.value = v; textarea.scrollTop = 0; textarea.scrollLeft = 0; refresh(); },
       focus() { textarea.focus(); },
+      setLanguage(l) { lang = l; textarea.style.tabSize = l === 'py' ? 4 : 2; refresh(); },
       refresh,
     };
   }
